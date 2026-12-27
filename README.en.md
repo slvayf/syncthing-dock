@@ -2,6 +2,9 @@
 
 [中文](README.md) | English
 
+[![ci](https://github.com/slvayf/syncthing-dock/actions/workflows/ci.yml/badge.svg)](https://github.com/slvayf/syncthing-dock/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/slvayf/syncthing-dock)](https://github.com/slvayf/syncthing-dock/releases)
+
 A lightweight, native Windows status panel for Syncthing that stays in the system tray. It does not perform synchronization itself; instead, it uses Syncthing's REST API to show overall status, real-time upload/download speeds, folder progress, and recent sync activity, and provides common actions such as pausing, rescanning, starting Syncthing, stopping it on exit, and managing launch at login.
 
 > **Unofficial project**: Syncthing Dock is an independent third-party open-source tool. It is not affiliated with or endorsed by the Syncthing project or its maintainers. The Syncthing name and related rights belong to their respective owners.
@@ -59,7 +62,9 @@ It does not scan the entire disk. If none is found, select `syncthing.exe` manua
 
 ### Using the release package
 
-After running [tools/package-release.ps1](tools/package-release.ps1), the output is in `dist\release\`:
+The latest version can be downloaded directly from [GitHub Releases](https://github.com/slvayf/syncthing-dock/releases): `SyncthingDock-vYYYY.MM.DD-win-x64.zip` and its `.sha256` file.
+
+To build the package yourself, run [tools/package-release.ps1](tools/package-release.ps1); the output is in `dist\release\`:
 
 - `SyncthingDock-vYYYY.MM.DD-win-x64.zip`
 - a `.sha256` checksum file with the same name (content: `<zip SHA-256> *<zip file name>`)

@@ -2,6 +2,9 @@
 
 [English](README.en.md) | 中文
 
+[![ci](https://github.com/slvayf/syncthing-dock/actions/workflows/ci.yml/badge.svg)](https://github.com/slvayf/syncthing-dock/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/slvayf/syncthing-dock)](https://github.com/slvayf/syncthing-dock/releases)
+
 一个轻量、原生、常驻 Windows 系统托盘的 Syncthing 状态面板。它不负责执行同步，而是通过 Syncthing 的 REST API 展示整体状态、实时上传/下载速度、文件夹进度和最近同步活动，并提供常用的暂停、重新扫描、Syncthing 启动与退出停止、开机自启管理。
 
 > **非官方项目**：Syncthing Dock 是独立的第三方开源工具，与 Syncthing 项目及其维护者没有隶属关系，也未获得其背书。Syncthing 的名称与相关权利归其权利人所有。
@@ -57,7 +60,9 @@
 
 ### 使用发布包
 
-运行 [tools/package-release.ps1](tools/package-release.ps1) 打包后，产物位于 `dist\release\`：
+最新版本可直接从 [GitHub Releases](https://github.com/slvayf/syncthing-dock/releases) 下载：`SyncthingDock-vYYYY.MM.DD-win-x64.zip` 及同名 `.sha256`。
+
+如需自行打包，运行 [tools/package-release.ps1](tools/package-release.ps1) 后，产物位于 `dist\release\`：
 
 - `SyncthingDock-vYYYY.MM.DD-win-x64.zip`
 - 同名 `.sha256` 校验文件（内容为 `<zip SHA-256> *<zip 文件名>`）
