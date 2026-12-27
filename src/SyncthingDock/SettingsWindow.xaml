@@ -1,0 +1,217 @@
+<Window x:Class="SyncthingDock.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="设置"
+        Width="680" Height="930"
+        MinWidth="600" MinHeight="600"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="False"
+        Background="{DynamicResource Brush.Window}"
+        FontFamily="{StaticResource Font.Ui}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
+            <Setter Property="Margin" Value="2,0,0,8"/>
+        </Style>
+        <Style x:Key="RowTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+        </Style>
+        <Style x:Key="RowDesc" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,3,10,0"/>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24,16,24,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="2,0,0,12">
+            <TextBlock Text="设置" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Padding="0,0,4,0">
+            <StackPanel>
+
+                <!-- 启动与退出 -->
+                <Border Style="{StaticResource Card}" Padding="16,12,14,6" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="启动与退出" Style="{StaticResource SectionTitle}"/>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="随 Windows 启动 Syncthing Dock" Style="{StaticResource RowTitle}"/>
+                                <TextBlock Text="开启后随 Windows 登录自动启动 Syncthing Dock。关闭则移除该启动项"
+                                           Style="{StaticResource RowDesc}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ToggleLaunch" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                      VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="启动时自动启动 Syncthing" Style="{StaticResource RowTitle}"/>
+                                <TextBlock Text="Syncthing Dock 启动时，如果 Syncthing 没在运行，就自动把它拉起来" Style="{StaticResource RowDesc}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ToggleStartSyncthing" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                      VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="退出时同时停止 Syncthing" Style="{StaticResource RowTitle}"/>
+                                <TextBlock Text="退出 Syncthing Dock、注销或关机时，通过 API 停止当前设置的 Syncthing 实例（即使不是由本软件启动的）" Style="{StaticResource RowDesc}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ToggleStopOnExit" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                      VerticalAlignment="Center"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 通知 -->
+                <Border Style="{StaticResource Card}" Padding="16,12,14,6" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="通知" Style="{StaticResource SectionTitle}"/>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="同步异常时提醒" Style="{StaticResource RowTitle}"/>
+                                <TextBlock Text="同步失败、文件夹报错、Failure 事件或设备断开时弹系统通知" Style="{StaticResource RowDesc}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ToggleNotifyError" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                      VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="同步完成时提醒" Style="{StaticResource RowTitle}"/>
+                                <TextBlock Text="同步转为空闲且确认已是最新时通知（可能较频繁，默认关闭）" Style="{StaticResource RowDesc}"/>
+                            </StackPanel>
+                            <CheckBox x:Name="ToggleNotifyComplete" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                      VerticalAlignment="Center"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Syncthing -->
+                <Border Style="{StaticResource Card}" Padding="16,12,14,14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Syncthing" Style="{StaticResource SectionTitle}"/>
+
+                        <TextBlock Text="Syncthing 可执行文件" Style="{StaticResource FieldLabel}"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ExePathBox" Style="{StaticResource Input}"/>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="选择"
+                                    Margin="8,0,0,0" Click="Browse_Click"/>
+                        </Grid>
+
+                        <TextBlock Text="Syncthing 配置文件（用于读取 API Key）" Style="{StaticResource FieldLabel}"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ConfigPathBox" Style="{StaticResource Input}"/>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="选择"
+                                    Margin="8,0,0,0" Click="BrowseConfig_Click"/>
+                        </Grid>
+
+                        <TextBlock Text="Syncthing 网页 / API 地址" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="WebUrlBox" Style="{StaticResource Input}" Margin="0,0,0,10"/>
+
+                        <Border Background="{DynamicResource Brush.SurfaceAlt}" CornerRadius="8" Padding="10,8">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse x:Name="ApiDot" Width="8" Height="8" Fill="{DynamicResource Brush.Neutral}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="ApiStatusText" Margin="8,0,0,0" FontSize="11"
+                                               Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center"
+                                               Text="正在检查 Syncthing…"/>
+                                </StackPanel>
+                                <Button HorizontalAlignment="Right" Style="{StaticResource LinkButton}"
+                                        Content="打开 Syncthing 配置目录" Click="OpenSyncthingConfigDir_Click"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 关于 -->
+                <Border Style="{StaticResource Card}" Padding="16,12,14,12">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock x:Name="VersionText" Text="Syncthing Dock" Style="{StaticResource SectionTitle}" Margin="2,0,0,0" VerticalAlignment="Center"/>
+                            <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource LinkButton}"
+                                    Content="打开 Syncthing Dock 配置目录" Click="OpenAppConfigDir_Click"/>
+                        </Grid>
+                        <Border Background="{DynamicResource Brush.SurfaceAlt}" CornerRadius="8" Padding="10,8">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="支持的 Syncthing 版本" FontSize="11" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="SupportedSyncthingText" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                               FontSize="11" Foreground="{DynamicResource Brush.TextSecondary}"/>
+                                </Grid>
+                                <Grid Margin="0,6,0,0"
+                                      ToolTip="拖拽主窗口边缘或四角调整大小，松手后自动保存">
+                                    <TextBlock Text="主窗口大小" FontSize="11" Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="WindowSizeText" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                               FontSize="11" Foreground="{DynamicResource Brush.TextSecondary}" Text="宽 500 DIP，高 820 DIP"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock x:Name="FooterHint" Text="" FontSize="10.5"
+                       Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource SecondaryButton}" Content="取消" Click="Cancel_Click" Margin="0,0,8,0"
+                        Width="88" Height="34" Padding="0"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="保存" Click="Save_Click"
+                        Width="88" Height="34" Padding="0"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,20 @@
+# Build outputs
+dist/
+bin/
+obj/
+*.pdb
+
+# Visual Studio / MSBuild user state
+.vs/
+*.user
+*.suo
+
+# Local test and temporary files
+.testdata/
+*.tmp
+*.log
+
+# Local environment / settings
+.env
+settings.json
+settings.json.broken-*
