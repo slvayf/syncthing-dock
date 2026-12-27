@@ -3,6 +3,7 @@
 # 压缩包内包含：
 #   SyncthingDock.exe
 #   README.md
+#   README.en.md
 #   LICENSE
 #   THIRD-PARTY-NOTICES.md
 #   RELEASE-NOTES.md（版本、系统要求、签名状态、关键行为提醒与 exe 校验值）
@@ -20,6 +21,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $root 'dist'
 $exePath = Join-Path $dist 'SyncthingDock.exe'
 $readmePath = Join-Path $root 'README.md'
+$readmeEnPath = Join-Path $root 'README.en.md'
 $licensePath = Join-Path $root 'LICENSE'
 $noticesPath = Join-Path $root 'THIRD-PARTY-NOTICES.md'
 $supportPath = Join-Path $root 'src\SyncthingDock\Services\SyncthingSupport.cs'
@@ -29,10 +31,10 @@ function Fail([string]$message) {
     exit 1
 }
 
-foreach ($file in @($exePath, $readmePath, $licensePath, $noticesPath)) {
+foreach ($file in @($exePath, $readmePath, $readmeEnPath, $licensePath, $noticesPath)) {
     if (-not (Test-Path -LiteralPath $file)) { Fail "找不到 $file；请先构建并确认许可/说明文件存在。" }
 }
-foreach ($file in @($readmePath, $licensePath, $noticesPath)) {
+foreach ($file in @($readmePath, $readmeEnPath, $licensePath, $noticesPath)) {
     if ((Get-Item -LiteralPath $file).Length -le 0) { Fail "说明或许可文件为空：$file" }
 }
 if (-not (Test-Path -LiteralPath $supportPath)) { Fail "找不到 $supportPath；无法读取最低支持版本。" }
@@ -74,6 +76,7 @@ try {
     New-Item -ItemType Directory -Path $staging | Out-Null
     Copy-Item -LiteralPath $exePath -Destination (Join-Path $staging 'SyncthingDock.exe')
     Copy-Item -LiteralPath $readmePath -Destination (Join-Path $staging 'README.md')
+    Copy-Item -LiteralPath $readmeEnPath -Destination (Join-Path $staging 'README.en.md')
     Copy-Item -LiteralPath $licensePath -Destination (Join-Path $staging 'LICENSE')
     Copy-Item -LiteralPath $noticesPath -Destination (Join-Path $staging 'THIRD-PARTY-NOTICES.md')
 
@@ -93,7 +96,8 @@ try {
         '## 包内文件',
         '',
         '- `SyncthingDock.exe`：主程序，可直接运行；不需要安装程序。',
-        '- `README.md`：完整使用说明、系统要求、低完整性说明与已知限制。',
+        '- `README.md`：中文使用说明、系统要求、低完整性说明与已知限制。',
+        '- `README.en.md`：英文使用说明。',
         '- `LICENSE`：本项目采用的 MIT 许可证。',
         '- `THIRD-PARTY-NOTICES.md`：第三方组件与许可声明。',
         '- `RELEASE-NOTES.md`：本说明。',
@@ -102,7 +106,7 @@ try {
         '',
         '- 默认开启「启动时自动启动 Syncthing」：Dock 启动时若 Syncthing 未运行，会使用已保存或自动检测到的可执行文件拉起它（PATH 结果不参与自动启动）。',
         '- 默认开启「退出时同时停止 Syncthing」：从 Dock 退出或 Windows 注销/关机时，会通过 API 停止当前配置的 Syncthing 实例，即使该实例不是由 Syncthing Dock 启动的。如希望它继续运行，请先在设置中关闭该选项。',
-        '- 请阅读包内 `README.md` 的「低完整性说明」，不要把 exe 放在受限目录或带有 Low 完整性标签的目录中。',
+        '- 请阅读包内 `README.md` 或 `README.en.md` 的「低完整性说明」，不要把 exe 放在受限目录或带有 Low 完整性标签的目录中。',
         '',
         '## 校验值',
         '',

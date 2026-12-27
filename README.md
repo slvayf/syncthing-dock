@@ -1,5 +1,7 @@
 # Syncthing Dock
 
+[English](README.en.md) | 中文
+
 一个轻量、原生、常驻 Windows 系统托盘的 Syncthing 状态面板。它不负责执行同步，而是通过 Syncthing 的 REST API 展示整体状态、实时上传/下载速度、文件夹进度和最近同步活动，并提供常用的暂停、重新扫描、Syncthing 启动与退出停止、开机自启管理。
 
 > **非官方项目**：Syncthing Dock 是独立的第三方开源工具，与 Syncthing 项目及其维护者没有隶属关系，也未获得其背书。Syncthing 的名称与相关权利归其权利人所有。
@@ -15,7 +17,7 @@
 - **通知**：同步失败、文件夹报错、Failure 事件或设备断开时提醒；可选开启同步完成提醒。
 - **外观与交互**：自动跟随系统深浅色；默认 500×820 DIP 的紧凑面板；支持拖拽缩放并记住宽高、固定置顶、失焦隐藏。
 - **无第三方运行时依赖**：C# / WPF（.NET Framework 4.8），不依赖 NuGet 运行时库；不包含遥测、自动更新或云服务。
-- **发布包随附文档与许可文件**：发布 zip 包含 `README.md`、`LICENSE`、`THIRD-PARTY-NOTICES.md` 和发布说明；当前构建未进行代码签名。
+- **发布包随附文档与许可文件**：发布 zip 包含 `README.md`、`README.en.md`、`LICENSE`、`THIRD-PARTY-NOTICES.md` 和发布说明；当前构建未进行代码签名。
 
 ## 系统要求
 
@@ -49,7 +51,7 @@
 - 连接后，Syncthing Dock 会读取 `/rest/system/version` 并校验版本（按 SemVer 语义；v2.2.0 的预发布版如 `-rc.1` 视为低于 v2.2.0）。
 - 自行编译的开发版（如 `v2.2.0-9-g7cec241`）会被视为预发布版而不受支持；请使用官方发行版。
 - 低于 v2.2.0，或 API 可用但无法确认版本时，主面板会显示红色版本警告，并隐藏或禁用「重新扫描」「全部/文件夹/远程设备暂停与继续」等操作；设置页也会显示不支持提示。只读状态展示、打开 Syncthing 网页、修改本软件设置，以及启动与退出清理流程仍然可用。
-- 设置页、主面板提示、运行时检查和发布说明中的最低版本都取自 [SyncthingSupport.cs](src/SyncthingDock/Services/SyncthingSupport.cs) 的 `MinimumSupportedVersion`（发布脚本也会读取该定义）。高于 v2.2.0 的版本会通过最低版本检查，但尚未逐一验证；修改支持线时请同步更新本节与 README。
+- 设置页、主面板提示、运行时检查和发布说明中的最低版本都取自 [SyncthingSupport.cs](src/SyncthingDock/Services/SyncthingSupport.cs) 的 `MinimumSupportedVersion`（发布脚本也会读取该定义）。高于 v2.2.0 的版本会通过最低版本检查，但尚未逐一验证；修改支持线时请同步更新本节与两份 README。
 
 ## 安装与运行
 
@@ -60,7 +62,7 @@
 - `SyncthingDock-vYYYY.MM.DD-win-x64.zip`
 - 同名 `.sha256` 校验文件（内容为 `<zip SHA-256> *<zip 文件名>`）
 
-压缩包根目录包含 `SyncthingDock.exe`、`README.md`、`LICENSE`、`THIRD-PARTY-NOTICES.md` 和 `RELEASE-NOTES.md`（版本、系统要求、非官方声明、行为提醒、签名状态、最低 Syncthing 版本与 exe 校验值）。
+压缩包根目录包含 `SyncthingDock.exe`、`README.md`、`README.en.md`、`LICENSE`、`THIRD-PARTY-NOTICES.md` 和 `RELEASE-NOTES.md`（版本、系统要求、非官方声明、行为提醒、签名状态、最低 Syncthing 版本与 exe 校验值）。
 
 **当前构建未进行代码签名**，Windows SmartScreen 或其他安全软件可能在首次运行时提示未知发布者；请先核对 `.sha256` 与发布说明中的校验值。解压后把 `SyncthingDock.exe` 放到任意**本地普通目录**即可运行，无需安装程序。设置文件仍保存在 `%LOCALAPPDATA%\SyncthingDock\settings.json`，Syncthing 本体不在发布包内。
 
@@ -80,7 +82,7 @@
    powershell -NoProfile -ExecutionPolicy Bypass -File tools\install.ps1
    ```
 
-`install.ps1` 只结束路径匹配的安装目标或本次 `dist\SyncthingDock.exe` 的实例，并等待其退出（不会停止 Syncthing 本身）；若检测到其他位置运行的 SyncthingDock（包括无法读取 exe 路径的实例），会中止并提示先手动退出。随后脚本把 exe 复制到 `%LOCALAPPDATA%\Programs\SyncthingDock\SyncthingDock.exe`，重置 ACL 与完整性级别并启动；退出等待超时、复制失败或 ACL 检查失败都会给出原因并中止。脚本只复制 exe；`README.md`、`LICENSE` 与 `THIRD-PARTY-NOTICES.md` 保留在源码目录和发布包中。也可以指定其他安装目录：
+`install.ps1` 只结束路径匹配的安装目标或本次 `dist\SyncthingDock.exe` 的实例，并等待其退出（不会停止 Syncthing 本身）；若检测到其他位置运行的 SyncthingDock（包括无法读取 exe 路径的实例），会中止并提示先手动退出。随后脚本把 exe 复制到 `%LOCALAPPDATA%\Programs\SyncthingDock\SyncthingDock.exe`，重置 ACL 与完整性级别并启动；退出等待超时、复制失败或 ACL 检查失败都会给出原因并中止。脚本只复制 exe；`README.md`、`README.en.md`、`LICENSE` 与 `THIRD-PARTY-NOTICES.md` 保留在源码目录和发布包中。也可以指定其他安装目录：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\install.ps1 -DestDir "$env:USERPROFILE\Tools\SyncthingDock"
@@ -207,7 +209,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\build.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-release.ps1
 ```
 
-脚本读取 `dist\SyncthingDock.exe`、README、许可文件与 [SyncthingSupport.cs](src/SyncthingDock/Services/SyncthingSupport.cs) 中的最低版本，生成 `dist\release\SyncthingDock-vYYYY.MM.DD-win-x64.zip` 和同名 `.sha256`；zip 内容见「使用发布包」。可用 `-OutputDir <目录>` 指定输出目录（相对路径按项目根目录解析）；若输出目录中还有旧版本 zip 会给出提示；打包脚本不执行构建，也不会启动或安装程序。
+脚本读取 `dist\SyncthingDock.exe`、两份 README、许可文件与 [SyncthingSupport.cs](src/SyncthingDock/Services/SyncthingSupport.cs) 中的最低版本，生成 `dist\release\SyncthingDock-vYYYY.MM.DD-win-x64.zip` 和同名 `.sha256`；zip 内容见「使用发布包」。可用 `-OutputDir <目录>` 指定输出目录（相对路径按项目根目录解析）；若输出目录中还有旧版本 zip 会给出提示；打包脚本不执行构建，也不会启动或安装程序。
 
 ### 命令行参数
 
@@ -219,7 +221,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-release.ps1
 ### 开发与测试
 
 - 技术栈：C# 5 / WPF（.NET Framework 4.8），旧式 csproj；无外部运行时依赖。托盘使用 WinForms `NotifyIcon`，HTTP 使用 `HttpClient`，JSON 使用内置 `JavaScriptSerializer` / 轻量解析器。
-- 修改最低支持版本时，更新 [SyncthingSupport.cs](src/SyncthingDock/Services/SyncthingSupport.cs) 的 `MinimumSupportedVersion`，并同步更新 README 与发布说明（发布脚本会读取该值）。
+- 修改最低支持版本时，更新 [SyncthingSupport.cs](src/SyncthingDock/Services/SyncthingSupport.cs) 的 `MinimumSupportedVersion`，并同步更新两份 README 与发布说明（发布脚本会读取该值）。
 - 仓库目前没有自动化测试套件。修改轮询、事件处理、暂停/继续或退出流程时，建议使用独立的 Syncthing 测试配置和 `--data-dir .testdata` 测试实例进行验证（`.testdata/` 已写入 `.gitignore`）；修改界面时检查浅色/深色主题与不同窗口尺寸下的布局。
 - 修改源码后需要重新构建并重新安装；`dist` 中的 exe 若来自受限目录，运行前请先用 `tools\install.ps1` 复制并重置完整性级别。
 
@@ -313,10 +315,11 @@ tools/
   build.ps1 / build.cmd        构建（成功后清理 dist\obj；-KeepObj 保留缓存）
   install.ps1                  只结束目标 exe 或 dist exe 的实例，复制到本地目录、重置权限与完整性级别并启动
   make-icon.ps1                从 Styles.xaml 生成图标资源
-  package-release.ps1          生成带 README、许可文件、未签名说明与校验值的发布 zip
+  package-release.ps1          生成带两份 README、许可文件、未签名说明与校验值的发布 zip
 LICENSE                        MIT 许可证
 THIRD-PARTY-NOTICES.md         第三方图标许可声明
-README.md                      使用说明、开发与发布文档
+README.md                      中文使用说明、开发与发布文档
+README.en.md                   英文使用说明、开发与发布文档
 .gitignore                     构建、测试与本地设置忽略规则
 ```
 
