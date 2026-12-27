@@ -1,0 +1,80 @@
+name: release
+
+# On a vYYYY.MM.DD tag, build the Windows x64 package, verify the package
+# contents and checksum, and publish a GitHub Release with the zip and its
+# SHA-256 file attached. Normal pushes to main only run the ci workflow.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\build.ps1
+
+      - name: Package release
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-release.ps1
+
+      - name: Verify package and create release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}$') {
+            throw "Release tag '$tag' must use the vYYYY.MM.DD format."
+          }
+          $zips = @(Get-ChildItem -LiteralPath 'dist\release' -File -Filter 'SyncthingDock-*-win-x64.zip')
+          if ($zips.Count -ne 1) {
+            throw "Expected exactly one release zip, found $($zips.Count)."
+          }
+          $zip = $zips[0]
+          $version = [System.IO.Path]::GetFileNameWithoutExtension($zip.Name) -replace '^SyncthingDock-', '' -replace '-win-x64$', ''
+          if ($version -ne $tag) {
+            throw "Tag '$tag' does not match the built package version '$version'."
+          }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
+          try {
+            $entries = @($archive.Entries | ForEach-Object { $_.FullName })
+          } finally {
+            $archive.Dispose()
+          }
+          $required = @(
+            'SyncthingDock.exe',
+            'README.md',
+            'README.en.md',
+            'LICENSE',
+            'THIRD-PARTY-NOTICES.md',
+            'RELEASE-NOTES.md'
+          )
+          foreach ($name in $required) {
+            if ($entries -notcontains $name) {
+              throw "Release zip is missing '$name'."
+            }
+          }
+          $shaPath = $zip.FullName + '.sha256'
+          if (-not (Test-Path -LiteralPath $shaPath)) {
+            throw "Missing checksum file '$shaPath'."
+          }
+          $expected = (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash
+          $checksum = (Get-Content -LiteralPath $shaPath -Raw).Trim()
+          if ($checksum -notlike "$expected *") {
+            throw 'Checksum file does not match the release zip.'
+          }
+          Write-Host "Release $tag verified: $($zip.Name)"
+          Write-Host "Entries: $($entries -join ', ')"
+          gh release create $tag $zip.FullName $shaPath --repo $env:GITHUB_REPOSITORY --title "Syncthing Dock $tag" --generate-notes --verify-tag
