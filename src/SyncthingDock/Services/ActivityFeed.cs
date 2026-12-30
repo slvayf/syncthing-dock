@@ -42,9 +42,22 @@ namespace SyncthingDock.Services
                 _records.Insert(0, r);
                 while (_records.Count > MaxRecords)
                 {
-                    int last = _records.Count - 1;
-                    _keys.Remove(_records[last].Key);
-                    _records.RemoveAt(last);
+                    // The two event streams are replayed concurrently, so arrival order is
+                    // not strictly chronological. Evict the oldest timestamp instead of the
+                    // last arrival (ties keep the previous remove-from-tail behavior).
+                    int oldest = _records.Count - 1;
+                    DateTimeOffset oldestAt = ParseTime(_records[oldest].At);
+                    for (int i = _records.Count - 2; i >= 0; i--)
+                    {
+                        DateTimeOffset at = ParseTime(_records[i].At);
+                        if (at < oldestAt)
+                        {
+                            oldestAt = at;
+                            oldest = i;
+                        }
+                    }
+                    _keys.Remove(_records[oldest].Key);
+                    _records.RemoveAt(oldest);
                 }
             }
             Action h = Changed;

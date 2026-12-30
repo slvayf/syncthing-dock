@@ -51,6 +51,10 @@ namespace SyncthingDock.Services
                 {
                     string text = File.ReadAllText(_path, Encoding.UTF8);
                     s = new JavaScriptSerializer().Deserialize<AppSettings>(text);
+                    // Empty/whitespace files and JSON "null" deserialize to null without
+                    // throwing; treat them as a damaged file so they are backed up and
+                    // recovered rather than silently overwritten.
+                    if (s == null) throw new InvalidDataException("设置文件内容为空或不是有效的设置对象。");
                     try
                     {
                         Dictionary<string, object> raw = Json.ParseObject(text);

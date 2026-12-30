@@ -35,6 +35,7 @@ SOFTWARE.
 - `push-pin-slash` — top bar pinned state
 - `gear-six` — top bar settings, tray menu settings
 - `globe-hemisphere-west` — top bar open Syncthing Web UI
+- `folder-open` — folder card open-folder button, recent activity open-folder button
 - `app-window` — tray menu open
 - `sign-out` — tray menu exit
 

@@ -78,6 +78,8 @@ namespace SyncthingDock.Ui
                 r["Brush.NeutralSoft"] = Solid("#2B3442");
                 r["Brush.OnAccent"] = Solid("#0B1620");
                 r["Brush.ChipSelectedText"] = Solid("#0B1620");
+                r["Brush.RowHover"] = Solid("#253A52");
+                r["Brush.RowHoverBorder"] = Solid("#3F6C9B");
             }
             else
             {
@@ -105,6 +107,8 @@ namespace SyncthingDock.Ui
                 r["Brush.NeutralSoft"] = Solid("#E8EDF4");
                 r["Brush.OnAccent"] = Solid("#FFFFFF");
                 r["Brush.ChipSelectedText"] = Solid("#FFFFFF");
+                r["Brush.RowHover"] = Solid("#DFEDFD");
+                r["Brush.RowHoverBorder"] = Solid("#B3D4F7");
             }
 
             Action h = ThemeChanged;

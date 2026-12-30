@@ -24,6 +24,22 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="ActivityOpenButton" TargetType="{x:Type Button}" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Setter Property="ToolTip" Value="在文件资源管理器中打开所在文件夹"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Border}}}" Value="True"/>
+                        <Condition Binding="{Binding CanOpenFolder}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Visibility" Value="Visible"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
 
         <DataTemplate x:Key="DeviceCardTemplate">
             <Border Style="{StaticResource Card}" CornerRadius="11" Padding="12,8" Margin="0,0,0,6">
@@ -47,10 +63,10 @@
                                    TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource SmallIconButton}" Click="DeviceToggle_Click"
+                        <Button Style="{StaticResource IconButton}" Click="DeviceToggle_Click"
                                 Tag="{Binding}" ToolTip="{Binding ToggleTooltip}"
                                 Visibility="{Binding DeviceActionsVisibility}" Margin="0,0,8,0">
-                            <ui:IconElement Width="12" Height="12" Style="{StaticResource PausePlayIcon}"/>
+                            <ui:IconElement Width="16" Height="16" Style="{StaticResource PausePlayIcon}"/>
                         </Button>
                         <Border CornerRadius="7" Padding="7,3" Background="{Binding StateSoftBrush}"
                                 VerticalAlignment="Center">
@@ -177,7 +193,7 @@
                 </StackPanel>
 
                 <!-- Tab content -->
-                <Grid Grid.Row="2" Margin="0,9,0,0">
+                <Grid Grid.Row="2" Margin="0,12,0,0">
                     <!-- 最近同步 (default): no card/background, list sits directly on the window -->
                     <Grid x:Name="RecentPanel">
                         <Grid.RowDefinitions>
@@ -190,29 +206,57 @@
                         </ScrollViewer>
                         <Grid x:Name="ActivityContent" Grid.Row="1">
                             <ScrollViewer x:Name="ActivityScroll" VerticalScrollBarVisibility="Auto"
-                                          HorizontalScrollBarVisibility="Disabled" Padding="0,0,2,0" Focusable="False">
+                                          HorizontalScrollBarVisibility="Disabled" Padding="0,0,2,0" Focusable="False"
+                                          MouseLeave="ActivityScroll_MouseLeave">
                                 <ItemsControl x:Name="ActivityList" Focusable="False">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Grid Margin="2,7,6,7" Background="Transparent"
-                                                  ToolTip="{Binding Tooltip}"
-                                                  ToolTipService.InitialShowDelay="1000"
-                                                  ToolTipService.BetweenShowDelay="0"
-                                                  ToolTipOpening="ActivityRow_ToolTipOpening">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto"/>
-                                                    <RowDefinition Height="Auto"/>
-                                                    <RowDefinition Height="Auto"/>
-                                                </Grid.RowDefinitions>
-                                                <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Brush.Text}" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Grid.Row="1" Text="{Binding MetaText}" FontSize="13.5"
-                                                           Foreground="{DynamicResource Brush.TextMuted}"
-                                                           TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-                                                <TextBlock x:Name="ActivityPathText" Grid.Row="2" Text="{Binding Subtitle}" FontSize="13.5"
-                                                           Foreground="{DynamicResource Brush.TextMuted}"
-                                                           TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                            </Grid>
+                                            <Border Margin="0,1,0,1" Padding="5,5,7,5" CornerRadius="8" BorderThickness="1">
+                                                <Border.Style>
+                                                    <Style TargetType="{x:Type Border}">
+                                                        <Setter Property="Background" Value="Transparent"/>
+                                                        <Setter Property="BorderBrush" Value="Transparent"/>
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource Brush.RowHover}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource Brush.RowHoverBorder}"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid Grid.Column="0" Background="Transparent"
+                                                          ToolTip="{Binding Tooltip}"
+                                                          ToolTipService.InitialShowDelay="1000"
+                                                          ToolTipService.BetweenShowDelay="0"
+                                                          ToolTipOpening="ActivityRow_ToolTipOpening">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource Brush.Text}" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Grid.Row="1" Text="{Binding MetaText}" FontSize="13.5"
+                                                                   Foreground="{DynamicResource Brush.TextMuted}"
+                                                                   TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                                        <TextBlock x:Name="ActivityPathText" Grid.Row="2" Text="{Binding Subtitle}" FontSize="13.5"
+                                                                   Foreground="{DynamicResource Brush.TextMuted}"
+                                                                   TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                                    </Grid>
+                                                    <Grid Grid.Column="1" Width="40" Visibility="{Binding OpenFolderVisibility}">
+                                                        <Button Style="{StaticResource ActivityOpenButton}"
+                                                                Click="ActivityOpenFolder_Click" Tag="{Binding}">
+                                                            <ui:IconElement Width="16" Height="16" Style="{StaticResource ButtonIcon}"
+                                                                            Icon="{StaticResource Icon.FolderOpen}"/>
+                                                        </Button>
+                                                    </Grid>
+                                                </Grid>
+                                            </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -247,18 +291,25 @@
                                                            TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Style="{StaticResource SmallIconButton}" Click="FolderRescan_Click"
+                                                <Button Style="{StaticResource IconButton}" Click="FolderRescan_Click"
                                                         Tag="{Binding}" ToolTip="重新扫描此文件夹"
                                                         Visibility="{Binding FolderActionsVisibility}">
-                                                    <ui:IconElement Width="12" Height="12" Style="{StaticResource ButtonIcon}"
+                                                    <ui:IconElement Width="16" Height="16" Style="{StaticResource ButtonIcon}"
                                                                     Icon="{StaticResource Icon.ArrowsClockwise}"/>
                                                 </Button>
-                                                <Button Style="{StaticResource SmallIconButton}" Click="FolderToggle_Click"
+                                                <Button Style="{StaticResource IconButton}" Click="FolderToggle_Click"
                                                         Tag="{Binding}" ToolTip="{Binding ToggleTooltip}"
-                                                        Visibility="{Binding FolderActionsVisibility}" Margin="2,0,8,0">
-                                                    <ui:IconElement Width="12" Height="12" Style="{StaticResource PausePlayIcon}"/>
+                                                        Visibility="{Binding FolderActionsVisibility}" Margin="2,0,0,0">
+                                                    <ui:IconElement Width="16" Height="16" Style="{StaticResource PausePlayIcon}"/>
+                                                </Button>
+                                                <Button Style="{StaticResource IconButton}" Click="FolderOpen_Click"
+                                                        Tag="{Binding}" ToolTip="在文件资源管理器中打开此文件夹"
+                                                        Visibility="{Binding FolderOpenVisibility}" Margin="2,0,0,0">
+                                                    <ui:IconElement Width="16" Height="16" Style="{StaticResource ButtonIcon}"
+                                                                    Icon="{StaticResource Icon.FolderOpen}"/>
                                                 </Button>
                                                 <Border CornerRadius="7" Padding="7,3" Background="{Binding StateSoftBrush}"
+                                                        Margin="8,0,0,0"
                                                         VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding StateLabel}" FontSize="13.5" FontWeight="SemiBold"
                                                                Foreground="{Binding StateBrush}"/>

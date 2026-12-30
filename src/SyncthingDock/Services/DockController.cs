@@ -1538,12 +1538,20 @@ namespace SyncthingDock.Services
                 throw new InvalidOperationException("写入 settings.json 失败：" + ex.Message, ex);
             }
 
+            // Only an API endpoint or API-key-source change starts a new API session.
+            // Saving unrelated settings must keep paused-folder statistics and rate data.
+            bool endpointChanged =
+                !string.Equals(SyncthingClient.NormalizeBaseUrl(Settings.WebUiUrl), SyncthingClient.NormalizeBaseUrl(next.WebUiUrl), StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals((Settings.SyncthingConfigPath ?? "").Trim(), (next.SyncthingConfigPath ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
             Settings = next;
-            _client.UpdateSettings(next.WebUiUrl, next.SyncthingConfigPath);
-            // Do not mutate refresh-owned caches from the UI thread. The next refresh
-            // (inside the refresh gate) applies this reset and reloads everything.
-            Interlocked.Exchange(ref _sessionReset, 1);
-            InvalidateConfigCache();
+            if (endpointChanged)
+            {
+                _client.UpdateSettings(next.WebUiUrl, next.SyncthingConfigPath);
+                // Do not mutate refresh-owned caches from the UI thread. The next refresh
+                // (inside the refresh gate) applies this reset and reloads everything.
+                Interlocked.Exchange(ref _sessionReset, 1);
+                InvalidateConfigCache();
+            }
             RequestRefresh();
         }
 

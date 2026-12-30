@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -648,12 +650,20 @@ namespace SyncthingDock
         /// <summary>
         /// Lazily rebuild the recent-activity rows after history events: events only mark
         /// the list dirty while hidden or another tab is open; ShowPanel / tab switch
-        /// flushes it. Theme changes and folder/filter changes may rebuild directly.
+        /// flushes it. While the pointer is over the list, reloads wait for MouseLeave so
+        /// hovered rows and the hover-revealed open button stay stable. Theme changes and
+        /// folder/filter changes may rebuild directly.
         /// </summary>
         private void FlushActivityReload()
         {
             if (!_activityDirty || !IsVisible || _activeTab != "recent") return;
+            if (_activities.Count > 0 && ActivityScroll.IsMouseOver) return;
             ReloadActivities();
+        }
+
+        private void ActivityScroll_MouseLeave(object sender, MouseEventArgs e)
+        {
+            FlushActivityReload();
         }
 
         private void ReloadActivities()
@@ -700,20 +710,110 @@ namespace SyncthingDock
             return string.IsNullOrEmpty(path) ? (folder ?? "") : path;
         }
 
-        private string BuildFullPath(ActivityRecord r)
+        /// <summary>
+        /// Expands Syncthing's "~" home-directory shorthand (for example "~", "~\Sync" or
+        /// "~/Sync") to an absolute path before resolving or opening a folder.
+        /// </summary>
+        private static string ExpandUserHomePath(string path)
         {
+            if (string.IsNullOrEmpty(path)) return "";
+            if (path != "~" &&
+                !path.StartsWith("~\\", StringComparison.Ordinal) &&
+                !path.StartsWith("~/", StringComparison.Ordinal))
+                return path;
+
+            // Syncthing's Windows ExpandTilde prioritizes HOMEDRIVE + HOMEPATH over
+            // USERPROFILE for backwards compatibility; match that order here.
+            string home = "";
+            string drive = Environment.GetEnvironmentVariable("HOMEDRIVE");
+            string homePath = Environment.GetEnvironmentVariable("HOMEPATH");
+            if (!string.IsNullOrEmpty(drive) && !string.IsNullOrEmpty(homePath))
+                home = drive.TrimEnd('\\') + "\\" + homePath.TrimStart('\\');
+            if (string.IsNullOrEmpty(home)) home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (string.IsNullOrEmpty(home)) home = Environment.GetEnvironmentVariable("USERPROFILE");
+            if (string.IsNullOrEmpty(home)) return path;
+            if (path == "~") return home;
+            return Path.Combine(home, path.Substring(2));
+        }
+
+        /// <summary>
+        /// Resolves an event path against the configured folder root and verifies that it
+        /// stays inside that root. Returns the full file path and its parent directory.
+        /// </summary>
+        private bool TryResolveActivityPath(ActivityRecord r, out string fullPath, out string folderPath)
+        {
+            fullPath = "";
+            folderPath = "";
             try
             {
-                if (_lastSnapshot == null || string.IsNullOrEmpty(r.Path)) return "";
+                if (_lastSnapshot == null || r == null || string.IsNullOrEmpty(r.Path)) return false;
                 string root = "";
                 foreach (DockFolder f in _lastSnapshot.Folders)
                 {
                     if (string.Equals(f.Id, r.FolderId, StringComparison.OrdinalIgnoreCase)) { root = f.Path; break; }
                 }
-                if (string.IsNullOrEmpty(root)) return "";
-                return Path.Combine(root, (r.Path ?? "").Replace('/', '\\').TrimStart('\\'));
+                if (string.IsNullOrEmpty(root)) return false;
+                root = ExpandUserHomePath(root);
+                string rootPrefix = Path.GetFullPath(root).TrimEnd('\\') + "\\";
+                string rel = (r.Path ?? "").Replace('/', '\\');
+                // Preserve absolute UNC/rooted paths; trim only the leading separators of
+                // Syncthing's relative event paths. A trailing separator marks a directory.
+                if (!rel.StartsWith("\\\\", StringComparison.Ordinal)) rel = rel.TrimStart('\\');
+                rel = rel.TrimEnd('\\');
+                if (string.IsNullOrEmpty(rel)) return false;
+                string full = Path.GetFullPath(Path.Combine(rootPrefix, rel));
+                if (!full.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase)) return false;
+                string dir = Path.GetDirectoryName(full);
+                if (string.IsNullOrEmpty(dir)) return false;
+                fullPath = full;
+                folderPath = dir;
+                return true;
             }
-            catch { return ""; }
+            catch (Exception ex)
+            {
+                AppLog.Warn("解析同步文件路径失败: " + ex.Message);
+                return false;
+            }
+        }
+
+        private static string BuildExplorerSelectArguments(string filePath)
+        {
+            return "/select,\"" + (filePath ?? "") + "\"";
+        }
+
+        /// <summary>
+        /// Opens the folder in File Explorer, selecting the target file or directory when it
+        /// exists. Runs on a worker thread so unreachable network paths cannot freeze the UI.
+        /// Returns null on success or a user-facing error message on failure.
+        /// </summary>
+        private static string OpenInExplorer(string folderPath, string selectFile)
+        {
+            if (string.IsNullOrEmpty(folderPath)) return "文件夹路径为空。";
+            try
+            {
+                if (!Directory.Exists(folderPath)) return "找不到文件夹：" + folderPath;
+                bool selectable = !string.IsNullOrEmpty(selectFile) &&
+                    (File.Exists(selectFile) || Directory.Exists(selectFile));
+                if (selectable)
+                {
+                    using (Process.Start(new ProcessStartInfo
+                    {
+                        FileName = "explorer.exe",
+                        Arguments = BuildExplorerSelectArguments(selectFile),
+                        UseShellExecute = true
+                    })) { }
+                }
+                else
+                {
+                    using (Process.Start(new ProcessStartInfo { FileName = folderPath, UseShellExecute = true })) { }
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Warn("打开文件夹失败: " + ex.Message);
+                return "无法打开文件资源管理器：" + ex.Message;
+            }
         }
 
         private ActivityVm CreateActivityVm(ActivityRecord r)
@@ -762,10 +862,17 @@ namespace SyncthingDock
             vm.ErrorText = r.Error ?? "";
             vm.MetaText = BuildActivityMeta(DisplayFormat.ActivityTime(vm.At), sourceText);
 
-            string full = BuildFullPath(r);
+            string full;
+            string folderPath;
+            bool hasPath = TryResolveActivityPath(r, out full, out folderPath);
+            vm.OpenFilePath = hasPath ? full : "";
+            vm.OpenFolderPath = hasPath ? folderPath : "";
+            vm.CanOpenFolder = hasPath;
+            vm.OpenFolderVisibility = hasPath ? Visibility.Visible : Visibility.Collapsed;
             string tip = string.IsNullOrEmpty(full) ? displayPath : full;
             tip = AddLine(tip, r.Error ?? "");
-            tip = AddLine(tip, vm.At.ToString("yyyy-MM-dd HH:mm:ss"));
+            DateTimeOffset localAt = vm.At == DateTimeOffset.MinValue ? vm.At : vm.At.ToLocalTime();
+            tip = AddLine(tip, localAt.ToString("yyyy-MM-dd HH:mm:ss"));
             vm.Tooltip = tip;
             return vm;
         }
@@ -833,7 +940,7 @@ namespace SyncthingDock
         private void EnsureFilterChips(List<DockFolder> folders)
         {
             string sig = "";
-            foreach (DockFolder f in folders) sig += f.Id + "|" + f.Label + ";";
+            foreach (DockFolder f in folders) sig += f.Id + "|" + f.Label + "|" + (f.Path ?? "") + ";";
             if (sig == _chipSignature) return;
             _chipSignature = sig;
 
@@ -976,6 +1083,35 @@ namespace SyncthingDock
             string err = await _controller.RescanFolderAsync(vm.Id);
             b.IsEnabled = true;
             if (err != null) _controller.RaiseNotification("重新扫描失败", err, true);
+        }
+
+        private async void FolderOpen_Click(object sender, RoutedEventArgs e)
+        {
+            Button b = sender as Button;
+            FolderVm vm = b == null ? null : b.Tag as FolderVm;
+            if (vm == null || string.IsNullOrWhiteSpace(vm.Path)) return;
+            string folder = ExpandUserHomePath(vm.Path);
+            b.IsEnabled = false;
+            string error = null;
+            try { error = await Task.Run(() => OpenInExplorer(folder, null)); }
+            catch (Exception ex) { error = "无法打开文件资源管理器：" + ex.Message; }
+            finally { b.IsEnabled = true; }
+            if (error != null) _controller.RaiseNotification("无法打开文件夹", error, true);
+        }
+
+        private async void ActivityOpenFolder_Click(object sender, RoutedEventArgs e)
+        {
+            Button b = sender as Button;
+            ActivityVm vm = b == null ? null : b.Tag as ActivityVm;
+            if (vm == null || string.IsNullOrWhiteSpace(vm.OpenFolderPath)) return;
+            string folder = vm.OpenFolderPath;
+            string file = vm.OpenFilePath;
+            b.IsEnabled = false;
+            string error = null;
+            try { error = await Task.Run(() => OpenInExplorer(folder, file)); }
+            catch (Exception ex) { error = "无法打开文件资源管理器：" + ex.Message; }
+            finally { b.IsEnabled = true; }
+            if (error != null) _controller.RaiseNotification("无法打开文件夹", error, true);
         }
     }
 }

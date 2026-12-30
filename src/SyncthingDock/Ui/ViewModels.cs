@@ -57,11 +57,15 @@ namespace SyncthingDock.Ui
         private Visibility _folderActionsVisibility = Visibility.Visible;
         public Visibility FolderActionsVisibility { get { return _folderActionsVisibility; } set { Set(ref _folderActionsVisibility, value, "FolderActionsVisibility"); } }
 
+        private Visibility _folderOpenVisibility = Visibility.Visible;
+        public Visibility FolderOpenVisibility { get { return _folderOpenVisibility; } set { Set(ref _folderOpenVisibility, value, "FolderOpenVisibility"); } }
+
         public void Update(DockFolder f, bool actionsEnabled)
         {
             Id = f.Id;
             Path = f.Path ?? "";
             Label = string.IsNullOrEmpty(f.Label) ? f.Id : f.Label;
+            FolderOpenVisibility = string.IsNullOrEmpty(Path) ? Visibility.Collapsed : Visibility.Visible;
 
             string st = (f.State ?? "").ToLowerInvariant();
             // The effective state can be "paused" from /rest/db/status even when the cached
@@ -168,6 +172,10 @@ namespace SyncthingDock.Ui
         public string SourceText { get; set; }
         public string Tooltip { get; set; }
         public string ErrorText { get; set; }
+        public string OpenFolderPath { get; set; }
+        public string OpenFilePath { get; set; }
+        public bool CanOpenFolder { get; set; }
+        public Visibility OpenFolderVisibility { get; set; }
 
         public ActivityVm()
         {
@@ -176,6 +184,10 @@ namespace SyncthingDock.Ui
             SourceText = "";
             Tooltip = "";
             ErrorText = "";
+            OpenFolderPath = "";
+            OpenFilePath = "";
+            CanOpenFolder = false;
+            OpenFolderVisibility = Visibility.Collapsed;
             MetaText = "";
         }
 
